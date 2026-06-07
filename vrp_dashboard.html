@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VRMS Dashboard</title>
+<link rel="stylesheet" href="vrp_style.css">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+<aside class="sidebar">
+<div class="logo">VRMS</div>
+
+<a onclick="showSection('dashboardSection')">Dashboard</a>
+<a onclick="showSection('companiesSection')">Companies</a>
+<a onclick="showSection('registrationsSection')">Registrations</a>
+<a onclick="showSection('documentsSection')">Documents</a>
+<a onclick="showSection('tasksSection')">Tasks</a>
+<a onclick="showSection('contactsSection')">Contacts</a>
+<a onclick="showSection('portalSection')">Vendor Portals</a>
+<a onclick="showSection('notificationsSection')">Notifications</a>
+<a onclick="showSection('reportsSection')">Reports</a>
+<a onclick="showSection('auditSection')">Audit Logs</a>
+<a href="vrp_login.php">Logout</a>
+</aside>
+
+<main class="main">
+
+<section id="dashboardSection" class="content-section active-section">
+<header>
+<div>
+<h1>Vendor Registration Management System</h1>
+<p>Smart platform for managing vendor registrations, documents, supplier portals, compliance, tasks, and reporting.</p>
+</div>
+<span class="role-badge">Admin</span>
+</header>
+
+<div class="cards">
+<div class="card approved"><h3>Approved</h3><p>18</p></div>
+<div class="card pending"><h3>In Progress</h3><p>9</p></div>
+<div class="card expired"><h3>Expired</h3><p id="expiredCount">4</p></div>
+<div class="card total"><h3>Total Companies</h3><p>31</p></div>
+</div>
+
+<div class="panel">
+<h2>Registration Overview</h2>
+<div class="timeline">
+<div><span></span>Not Started</div>
+<div><span></span>In Progress</div>
+<div><span></span>Approved</div>
+<div><span></span>Renewal Required</div>
+</div>
+</div>
+</section>
+
+<section id="companiesSection" class="content-section">
+<div class="panel">
+<h2>Companies Management</h2>
+
+<div class="form-grid">
+<input id="searchCompany" placeholder="Search Company" onkeyup="searchCompany()">
+<select id="filterStatus"><option>All</option><option>Approved</option><option>In Progress</option></select>
+<select id="roleSelect"><option>Admin</option><option>BD Team</option><option>Viewer</option></select>
+<input id="companyName" placeholder="Company Name">
+<input id="industry" placeholder="Industry">
+<input id="website" placeholder="Website">
+<input id="email" placeholder="Contact Email">
+<select id="priority"><option>High Priority</option><option>Medium Priority</option><option>Low Priority</option></select>
+<button onclick="addCompany()">Add Company</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Company</th>
+<th>Industry</th>
+<th>Priority</th>
+<th>Role</th>
+<th>Risk</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="companyTable">
+<tr>
+<td contenteditable="true">Saudi Health Co.</td>
+<td contenteditable="true">Healthcare</td>
+<td>High</td>
+<td>Admin</td>
+<td><span class="risk high-risk">High</span></td>
+<td><button class="edit-btn" onclick="logAction('Company details saved')">Save</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="registrationsSection" class="content-section">
+<div class="panel">
+<h2>Vendor Registrations</h2>
+
+<div class="form-grid">
+<input id="regVendor" placeholder="Vendor Name">
+<select id="regStatus">
+<option>Not Started</option>
+<option>In Progress</option>
+<option>Approved</option>
+<option>Rejected</option>
+<option>Expired</option>
+</select>
+<input id="regAssigned" placeholder="Assigned To">
+<input id="regExpiry" type="date">
+<input id="regNotes" placeholder="Notes">
+<label class="checkbox-box">
+<input type="checkbox" id="phoneCheck" onchange="togglePhoneInput()">
+Add Vendor Phone
+</label>
+<input id="vendorPhone" class="hidden-field" placeholder="Vendor Phone Number">
+<button onclick="addRegistration()">Add Registration</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Vendor</th>
+<th>Status</th>
+<th>Assigned To</th>
+<th>Expiry</th>
+<th>Phone</th>
+<th>Notes</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="registrationTable">
+<tr>
+<td contenteditable="true">Saudi Health Co.</td>
+<td><span class="tag approved-tag">Approved</span></td>
+<td contenteditable="true">Sara</td>
+<td contenteditable="true">2026-09-10</td>
+<td>-</td>
+<td contenteditable="true">Vendor fully approved</td>
+<td><button class="edit-btn" onclick="logAction('Registration updated for Saudi Health Co.')">Edit</button></td>
+</tr>
+
+<tr>
+<td contenteditable="true">Riyadh Tech</td>
+<td><span class="tag progress">In Progress</span></td>
+<td contenteditable="true">Admin</td>
+<td contenteditable="true">2026-05-01</td>
+<td>0555555555</td>
+<td contenteditable="true">Awaiting supplier response</td>
+<td><button class="edit-btn" onclick="logAction('Registration updated for Riyadh Tech')">Edit</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="documentsSection" class="content-section">
+<div class="panel">
+<h2>Documents Management</h2>
+
+<div class="form-grid">
+<input id="docFile" type="file">
+<select id="docType">
+<option>Commercial Registration</option>
+<option>Tax Certificate</option>
+<option>Compliance Certificate</option>
+</select>
+<input id="docExpiry" type="date">
+<button onclick="uploadDocument()">Upload Document</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Type</th>
+<th>Version</th>
+<th>Expiry</th>
+<th>Status</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="documentsTable">
+<tr>
+<td>CR Certificate.pdf</td>
+<td>Commercial Registration</td>
+<td>v2</td>
+<td>2026-09-01</td>
+<td><span class="tag approved-tag">Valid</span></td>
+<td>
+<button class="edit-btn" onclick="renewDocument(this)">Renew</button>
+<button class="edit-btn" onclick="logAction('Document downloaded')">Download</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="tasksSection" class="content-section">
+<div class="panel">
+<h2>Task Management</h2>
+
+<div class="kanban">
+<div class="column" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>Pending</h3>
+<div class="task" draggable="true" ondragstart="drag(event)" id="task1">Upload supplier documents</div>
+</div>
+
+<div class="column" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>In Progress</h3>
+<div class="task" draggable="true" ondragstart="drag(event)" id="task2">Complete vendor approval</div>
+</div>
+
+<div class="column" ondrop="drop(event)" ondragover="allowDrop(event)">
+<h3>Completed</h3>
+<div class="task done" draggable="true" ondragstart="drag(event)" id="task3">Registration approved</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="contactsSection" class="content-section">
+<div class="panel">
+<h2>Contact Management</h2>
+
+<div class="form-grid">
+<input id="contactName" placeholder="Contact Name">
+<input id="contactEmail" placeholder="Contact Email">
+<input id="contactPhone" placeholder="Phone Number">
+<input id="contactPosition" placeholder="Position">
+<button onclick="addContact()">Add Contact</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Email</th>
+<th>Phone</th>
+<th>Position</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="contactsTable">
+<tr>
+<td contenteditable="true">Ahmed Ali</td>
+<td contenteditable="true">ahmed@company.com</td>
+<td contenteditable="true">0555555555</td>
+<td contenteditable="true">Procurement Manager</td>
+<td><button class="edit-btn" onclick="logAction('Contact updated')">Save</button></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="portalSection" class="content-section">
+<div class="panel">
+<h2>Vendor Portal Intelligence</h2>
+<table>
+<tr>
+<th>Portal</th>
+<th>OTP</th>
+<th>CAPTCHA</th>
+<th>Annual Renewal</th>
+<th>Notes</th>
+</tr>
+<tr>
+<td contenteditable="true">Etimad Portal</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td contenteditable="true">Requires supplier verification</td>
+</tr>
+</table>
+</div>
+</section>
+
+<section id="notificationsSection" class="content-section">
+<div class="panel">
+<h2>Notifications</h2>
+
+<div class="email-box">
+<strong>Connected Vendor Email:</strong> vr@joushen.com
+<br>
+<span>This page displays system alerts and can be connected later to Zoho SMTP using PHP Mailer.</span>
+</div>
+
+<div id="notificationsList">
+<div class="alert">Vendor Riyadh Tech registration will expire soon on 2026-05-01.</div>
+<div class="alert success">Supplier documents uploaded successfully.</div>
+</div>
+
+<button class="export-btn" onclick="checkExpiringVendors()">Check Expiring Vendors</button>
+</div>
+</section>
+
+<section id="reportsSection" class="content-section">
+<div class="panel">
+<h2>Reports</h2>
+<div class="form-grid">
+<select><option>All Companies</option></select>
+<select><option>All Statuses</option></select>
+<input type="date">
+<button class="export-btn" onclick="logAction('Excel report exported')">Export Excel</button>
+<button class="export-btn" onclick="logAction('PDF report exported')">Export PDF</button>
+</div>
+</div>
+</section>
+
+<section id="auditSection" class="content-section">
+<div class="panel">
+<h2>Audit Logs</h2>
+
+<table>
+<thead>
+<tr>
+<th>User</th>
+<th>Action</th>
+<th>Date & Time</th>
+</tr>
+</thead>
+<tbody id="auditTable">
+<tr>
+<td>Sara</td>
+<td>Updated Vendor Registration</td>
+<td>2026-05-16</td>
+</tr>
+<tr>
+<td>Admin</td>
+<td>Added New Company</td>
+<td>2026-05-15</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+function showSection(sectionId){
+const sections = document.querySelectorAll('.content-section');
+sections.forEach(section => section.classList.remove('active-section'));
+document.getElementById(sectionId).classList.add('active-section');
+}
+
+function logAction(action){
+const table = document.getElementById("auditTable");
+const now = new Date().toLocaleString();
+table.innerHTML += `
+<tr>
+<td>Current User</td>
+<td>${action}</td>
+<td>${now}</td>
+</tr>
+`;
+}
+
+function addCompany(){
+const name = document.getElementById("companyName").value;
+const industry = document.getElementById("industry").value;
+const priority = document.getElementById("priority").value;
+const role = document.getElementById("roleSelect").value;
+
+if(name === "" || industry === "") return;
+
+document.getElementById("companyTable").innerHTML += `
+<tr>
+<td contenteditable="true">${name}</td>
+<td contenteditable="true">${industry}</td>
+<td>${priority}</td>
+<td>${role}</td>
+<td><span class="risk medium-risk">Medium</span></td>
+<td><button class="edit-btn" onclick="logAction('Company details saved')">Save</button></td>
+</tr>
+`;
+
+logAction("Added new company: " + name);
+}
+
+function searchCompany(){
+const input = document.getElementById("searchCompany");
+const filter = input.value.toUpperCase();
+const table = document.getElementById("companyTable");
+const tr = table.getElementsByTagName("tr");
+
+for(let i = 0; i < tr.length; i++){
+let td = tr[i].getElementsByTagName("td")[0];
+if(td){
+let txtValue = td.textContent || td.innerText;
+tr[i].style.display = txtValue.toUpperCase().indexOf(filter) > -1 ? "" : "none";
+}
+}
+}
+
+function togglePhoneInput(){
+const phoneInput = document.getElementById("vendorPhone");
+phoneInput.style.display = document.getElementById("phoneCheck").checked ? "block" : "none";
+}
+
+function addRegistration(){
+const vendor = document.getElementById("regVendor").value;
+const status = document.getElementById("regStatus").value;
+const assigned = document.getElementById("regAssigned").value;
+const expiry = document.getElementById("regExpiry").value;
+const notes = document.getElementById("regNotes").value;
+const phone = document.getElementById("phoneCheck").checked ? document.getElementById("vendorPhone").value : "-";
+
+if(vendor === "" || expiry === "") return;
+
+let statusClass = "progress";
+if(status === "Approved") statusClass = "approved-tag";
+if(status === "Expired" || status === "Rejected") statusClass = "expired-tag";
+
+document.getElementById("registrationTable").innerHTML += `
+<tr>
+<td contenteditable="true">${vendor}</td>
+<td><span class="tag ${statusClass}">${status}</span></td>
+<td contenteditable="true">${assigned}</td>
+<td contenteditable="true">${expiry}</td>
+<td contenteditable="true">${phone}</td>
+<td contenteditable="true">${notes}</td>
+<td><button class="edit-btn" onclick="logAction('Registration updated for ${vendor}')">Edit</button></td>
+</tr>
+`;
+
+addNotification(`Vendor ${vendor} registration added. Expiry date: ${expiry}`);
+logAction("Added registration for " + vendor);
+}
+
+function uploadDocument(){
+const file = document.getElementById("docFile").files[0];
+const type = document.getElementById("docType").value;
+const expiry = document.getElementById("docExpiry").value;
+
+if(!file || expiry === "") return;
+
+document.getElementById("documentsTable").innerHTML += `
+<tr>
+<td>${file.name}</td>
+<td>${type}</td>
+<td>v1</td>
+<td>${expiry}</td>
+<td><span class="tag approved-tag">Valid</span></td>
+<td>
+<button class="edit-btn" onclick="renewDocument(this)">Renew</button>
+<button class="edit-btn" onclick="logAction('Document downloaded: ${file.name}')">Download</button>
+</td>
+</tr>
+`;
+
+addNotification(`Document ${file.name} uploaded. Expiry date: ${expiry}`);
+logAction("Uploaded document: " + file.name);
+}
+
+function renewDocument(button){
+const row = button.closest("tr");
+const versionCell = row.children[2];
+const expiryCell = row.children[3];
+
+let currentVersion = parseInt(versionCell.innerText.replace("v",""));
+let newExpiry = prompt("Enter new expiry date YYYY-MM-DD:");
+
+if(newExpiry){
+versionCell.innerText = "v" + (currentVersion + 1);
+expiryCell.innerText = newExpiry;
+row.children[4].innerHTML = '<span class="tag approved-tag">Renewed</span>';
+addNotification(`Document ${row.children[0].innerText} renewed until ${newExpiry}`);
+logAction("Renewed document: " + row.children[0].innerText);
+}
+}
+
+function addContact(){
+const name = document.getElementById("contactName").value;
+const email = document.getElementById("contactEmail").value;
+const phone = document.getElementById("contactPhone").value;
+const position = document.getElementById("contactPosition").value;
+
+if(name === "" || email === "") return;
+
+document.getElementById("contactsTable").innerHTML += `
+<tr>
+<td contenteditable="true">${name}</td>
+<td contenteditable="true">${email}</td>
+<td contenteditable="true">${phone}</td>
+<td contenteditable="true">${position}</td>
+<td><button class="edit-btn" onclick="logAction('Contact updated: ${name}')">Save</button></td>
+</tr>
+`;
+
+logAction("Added contact: " + name);
+}
+
+function addNotification(message){
+document.getElementById("notificationsList").innerHTML += `
+<div class="alert">${message}</div>
+`;
+}
+
+function checkExpiringVendors(){
+const rows = document.querySelectorAll("#registrationTable tr");
+const today = new Date();
+
+rows.forEach((row, index) => {
+if(index === 0) return;
+
+const vendor = row.children[0].innerText;
+const expiry = row.children[3].innerText;
+const expiryDate = new Date(expiry);
+const diffDays = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+
+if(diffDays <= 30){
+addNotification(`Vendor ${vendor} registration will expire soon on ${expiry}. Notification source: vr@joushen.com`);
+logAction("Expiry notification generated for " + vendor);
+}
+});
+}
+
+function allowDrop(ev){ ev.preventDefault(); }
+
+function drag(ev){
+ev.dataTransfer.setData("text", ev.target.id);
+}
+
+function drop(ev){
+ev.preventDefault();
+const data = ev.dataTransfer.getData("text");
+const dragged = document.getElementById(data);
+ev.currentTarget.appendChild(dragged);
+logAction("Task moved: " + dragged.innerText);
+}
+</script>
+
+</body>
+</html>
